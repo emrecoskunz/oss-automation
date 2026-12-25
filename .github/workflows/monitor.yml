@@ -1,0 +1,47 @@
+name: Public OSS monitor
+run-name: ${{ github.event.schedule == '0 7 * * *' && 'Günlük katkı raporu' || 'Açık kaynak takibi' }}
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+    - cron: '0 7 * * *'
+  push:
+    branches: [main]
+    paths: ['monitor.py', '.github/workflows/monitor.yml']
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  checks: read
+  statuses: read
+
+concurrency:
+  group: public-oss-monitor
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@3edfce9056124e459a23f683a21433670d47daca
+        with:
+          path: .report/state.json
+          key: public-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: public-v1-
+      - name: Read public metadata and write summary
+        id: monitor
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAILY: ${{ github.event.schedule == '0 7 * * *' }}
+        run: python3 -I monitor.py
+      - uses: actions/cache/save@3edfce9056124e459a23f683a21433670d47daca
+        if: steps.monitor.outputs.changed == 'true'
+        with:
+          path: .report/state.json
+          key: public-v1-${{ github.run_id }}-${{ github.run_attempt }}
