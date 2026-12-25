@@ -2,6 +2,40 @@
 
 [![Public OSS monitor](https://github.com/emrecoskunz/oss-automation/actions/workflows/monitor.yml/badge.svg)](https://github.com/emrecoskunz/oss-automation/actions/workflows/monitor.yml)
 
+## Work queue
+
+[Reports](https://github.com/emrecoskunz/oss-automation/actions/workflows/monitor.yml) · [Open contributions by emrecoskunz](https://github.com/pulls?q=is%3Apr+is%3Apublic+is%3Aopen+author%3Aemrecoskunz) · [Open contributions by Aegvanta](https://github.com/pulls?q=is%3Apr+is%3Apublic+is%3Aopen+author%3AAegvanta) · [Schedule](#report-schedule)
+
+Use the latest successful report and the linked discussions to choose the next task. A report is a snapshot. Check the current branch, upstream changes and open pull requests before starting work.
+
+### Reviews first
+
+| Project | Follow-up |
+| --- | --- |
+| [Sigma #6696](https://github.com/SigmaHQ/sigma/pull/6696) | Check for feedback after the template and changelog revision. |
+| [NAPALM #2351](https://github.com/napalm-automation/napalm/pull/2351) | Check for a maintainer preference on LLDP parsing before changing the implementation. |
+| [MITRE ATT&CK Python #255](https://github.com/mitre-attack/mitreattack-python/pull/255) | Review new comments and failed checks. |
+| PAN-OS Python [#638](https://github.com/PaloAltoNetworks/pan-os-python/pull/638) and [#639](https://github.com/PaloAltoNetworks/pan-os-python/pull/639) | Handle each review independently and distinguish documentation checks from code tests. |
+| PyMISP [#1526](https://github.com/MISP/PyMISP/pull/1526) and [#1527](https://github.com/MISP/PyMISP/pull/1527) | Both merged upstream. Verify inclusion in a tagged release and package separately. |
+| Nornir Utils [#89](https://github.com/nornir-automation/nornir-utils/pull/89) | Closed after [#90](https://github.com/nornir-automation/nornir-utils/pull/90). Revisit [#26](https://github.com/nornir-automation/nornir-utils/issues/26) only for a reproduced gap in current coverage. |
+
+### Project work
+
+| Priority | Public project | Next check and completion criteria |
+| --- | --- | --- |
+| 1 | [Defensive AI Benchmark](https://github.com/emrecoskunz/aegvanta-defensive-ai-benchmark) | Build the wheel and install it in a clean environment. Export the public development partition from outside the checkout to a nested path with spaces. Compare the documented case count, unique IDs and public fields with the current contract. Keep a regression test for a confirmed gap. |
+| 2 | [ScopeGuard](https://github.com/emrecoskunz/aegvanta-scopeguard) | Check the offline example against a released distribution and the current source separately. Review [#14](https://github.com/emrecoskunz/aegvanta-scopeguard/pull/14) before proposing any packaging change. |
+| 3 | [Microsoft 365 PowerShell Reports](https://github.com/emrecoskunz/Microsoft365-PowerShell-Reports) | Check the offline preview with synthetic inputs, paths containing spaces and an existing output file. Preserve the original CSV. Compare results with [#11](https://github.com/emrecoskunz/Microsoft365-PowerShell-Reports/pull/11). |
+| 4 | [OSS automation](https://github.com/emrecoskunz/oss-automation/actions) | Investigate missing reports, failed runs and stale comparisons. Keep a single reporting workflow. |
+
+### Handoff
+
+Use one active change at a time. Check for an existing solution and follow the target project's contribution policy. When three or more external pull requests are open, prioritize finishing them before opening another. Use public fixtures and synthetic data only.
+
+For completed work, record the issue or PR, exact revision, test result and remaining blocker in the relevant project. Link the evidence here when a queue item changes. Keep unfinished work distinct from a verified fix. Unchanged polling runs need no commits or comments.
+
+## Report schedule
+
 [Open the report history](https://github.com/emrecoskunz/oss-automation/actions/workflows/monitor.yml) and select a completed run. Its **Summary** page shows the Turkish report below the job graph. The first paragraph identifies changes since the last saved snapshot.
 
 | Report | Schedule in Türkiye | What to look for |
