@@ -1,10 +1,20 @@
 name: Public OSS monitor
-run-name: ${{ github.event.schedule == '0 7 * * *' && 'Günlük katkı raporu' || 'Açık kaynak takibi' }}
+run-name: ${{ (github.event.schedule == '0 7 * * *' || inputs.daily == true) && 'Günlük katkı raporu' || 'Açık kaynak takibi' }}
 
 on:
   workflow_dispatch:
+    inputs:
+      daily:
+        description: 'Produce the daily report if its scheduled run was missed'
+        required: false
+        type: boolean
+        default: false
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    # Keep independent quarter-hour slots, away from the top of the hour.
+    - cron: '7 * * * *'
+    - cron: '22 * * * *'
+    - cron: '37 * * * *'
+    - cron: '52 * * * *'
     - cron: '0 7 * * *'
   push:
     branches: [main]
@@ -38,8 +48,13 @@ jobs:
         id: monitor
         env:
           GH_TOKEN: ${{ github.token }}
-          DAILY: ${{ github.event.schedule == '0 7 * * *' }}
-        run: python3 -I monitor.py
+          DAILY: ${{ github.event.schedule == '0 7 * * *' || inputs.daily == true }}
+          SLOT: ${{ github.event.schedule || github.event_name }}
+        run: |
+          echo "Trigger: $SLOT | UTC start: $(date -u +%FT%TZ) | Daily: $DAILY"
+          python3 -I monitor.py
+          printf '\n---\nTetikleyici `%s` · [Çalışma kaydı](%s/%s/actions/runs/%s)\n' \
+            "$SLOT" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/cache/save@3edfce9056124e459a23f683a21433670d47daca
         if: steps.monitor.outputs.changed == 'true'
         with:
