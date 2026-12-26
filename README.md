@@ -21,16 +21,18 @@ Use the latest successful report and the linked discussions to choose the next t
 
 ### Project work
 
-| Priority | Public project | Next check and completion criteria |
+Choose one reproducible user problem at a time. Start with new reports or a specific mismatch between documented and observed behavior. Compare the affected files, dependencies and environment with the last result. Skip completed checks when those inputs are unchanged. A different commit in an unrelated file does not justify rebuilding the project.
+
+| Reference | Public project | When to resume |
 | --- | --- | --- |
-| 1 | [Defensive AI Benchmark](https://github.com/emrecoskunz/aegvanta-defensive-ai-benchmark) | Build the wheel and install it in a clean environment. Export the public development partition from outside the checkout to a nested path with spaces. Compare the documented case count, unique IDs and public fields with the current contract. Keep a regression test for a confirmed gap. |
-| 2 | [ScopeGuard](https://github.com/emrecoskunz/aegvanta-scopeguard) | Check the offline example against a released distribution and the current source separately. Review [#14](https://github.com/emrecoskunz/aegvanta-scopeguard/pull/14) before proposing any packaging change. |
-| 3 | [Microsoft 365 PowerShell Reports](https://github.com/emrecoskunz/Microsoft365-PowerShell-Reports) | Check the offline preview with synthetic inputs, paths containing spaces and an existing output file. Preserve the original CSV. Compare results with [#11](https://github.com/emrecoskunz/Microsoft365-PowerShell-Reports/pull/11). |
+| 1 | [Defensive AI Benchmark](https://github.com/emrecoskunz/aegvanta-defensive-ai-benchmark) | The public development export from an installed wheel to a nested path with spaces passed at `864600d`. Revisit it after a packaging, export or contract change, or a new user report. |
+| 2 | [ScopeGuard](https://github.com/emrecoskunz/aegvanta-scopeguard) | The offline example passed on `ace1d02`. Resume the source distribution check when build dependencies are available. Check [#14](https://github.com/emrecoskunz/aegvanta-scopeguard/pull/14) before proposing packaging changes. |
+| 3 | [Microsoft 365 PowerShell Reports](https://github.com/emrecoskunz/Microsoft365-PowerShell-Reports) | Runtime verification of [#11](https://github.com/emrecoskunz/Microsoft365-PowerShell-Reports/pull/11) needs PowerShell. When available, use synthetic inputs, a path with spaces and a pre-existing CSV. Confirm that the file is preserved. |
 | 4 | [OSS automation](https://github.com/emrecoskunz/oss-automation/actions) | Investigate missing reports, failed runs and stale comparisons. Keep a single reporting workflow. |
 
 ### Handoff
 
-Use one active change at a time. Check for an existing solution and follow the target project's contribution policy. When three or more external pull requests are open, prioritize finishing them before opening another. Use public fixtures and synthetic data only.
+When a candidate is blocked, assigned or already fixed, move to the next one. For a confirmed bug, capture a failing example, apply a focused fix and rerun that example. Record the revision, evidence and next step with the change. Check for an existing solution and follow the target project's contribution policy. When three or more external pull requests are open, prioritize finishing them before opening another. Use public fixtures and synthetic data only.
 
 For completed work, record the issue or PR, exact revision, test result and remaining blocker in the relevant project. Link the evidence here when a queue item changes. Keep unfinished work distinct from a verified fix. Unchanged polling runs need no commits or comments.
 
@@ -43,7 +45,13 @@ For completed work, record the issue or PR, exact revision, test result and rema
 | Açık kaynak takibi | Minutes 07, 22, 37 and 52 each hour | Changes in PRs, reviews, comments, checks and project counters |
 | Günlük katkı raporu | 10:00 TRT (07:00 UTC) | A daily snapshot of the same public information |
 
-GitHub may delay or skip scheduled jobs. [GitHub's scheduling rules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) also disable scheduled runs after 60 days of inactivity in a public repository. Maintainers can select **Run workflow** to refresh the report manually. Changes to the workflow or monitor on main also run the report.
+GitHub may delay or skip scheduled jobs. [GitHub's scheduling rules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) also disable scheduled runs after 60 days of inactivity in a public repository. Changes to the workflow or monitor on main also run the report.
+
+### Recover a delayed report
+
+Check [run history](https://github.com/emrecoskunz/oss-automation/actions/workflows/monitor.yml) for the latest success and any pending jobs. The hourly cloud task checks for a gap of more than 45 minutes or a missing daily report after 10:15 TRT. If permitted, it can request one run on `main` when the queue is empty and no manual run was requested in the past hour. A delayed scheduled event may still arrive later.
+
+For manual recovery, select **Run workflow** on `main`. Leave the daily option off for a regular refresh. Select it only to recover a missing daily report. Check the trigger in the summary and the UTC start time in the job log. A successful manual dispatch verifies the report job only. Check for a **Scheduled** event to confirm that automatic delivery resumed.
 
 ## Reading the report
 
