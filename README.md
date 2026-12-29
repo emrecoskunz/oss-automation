@@ -25,7 +25,7 @@ Choose one reproducible user problem at a time. Start with new reports or a spec
 
 | Reference | Public project | When to resume |
 | --- | --- | --- |
-| 1 | [Defensive AI Benchmark](https://github.com/emrecoskunz/aegvanta-defensive-ai-benchmark) | The public development export from an installed wheel to a nested path with spaces passed at `864600d`. Revisit it after a packaging, export or contract change, or a new user report. |
+| 1 | [Defensive AI Benchmark](https://github.com/emrecoskunz/aegvanta-defensive-ai-benchmark) | [PRs #6–#13](https://github.com/emrecoskunz/aegvanta-defensive-ai-benchmark/compare/864600d...3ce85a2) merged. [CI at 3ce85a2](https://github.com/emrecoskunz/aegvanta-defensive-ai-benchmark/actions/runs/52476942199) passed on Linux and Windows, including both ledger regressions. Keep the nested-path export check from `864600d` retired unless its inputs change. |
 | 2 | [ScopeGuard](https://github.com/emrecoskunz/aegvanta-scopeguard) | The offline example passed on `ace1d02`. Resume the source distribution check when build dependencies are available. Check [#14](https://github.com/emrecoskunz/aegvanta-scopeguard/pull/14) before proposing packaging changes. |
 | 3 | [Microsoft 365 PowerShell Reports](https://github.com/emrecoskunz/Microsoft365-PowerShell-Reports) | Runtime verification of [#11](https://github.com/emrecoskunz/Microsoft365-PowerShell-Reports/pull/11) needs PowerShell. When available, use synthetic inputs, a path with spaces and a pre-existing CSV. Confirm that the file is preserved. |
 | 4 | [OSS automation](https://github.com/emrecoskunz/oss-automation/actions) | Investigate missing reports, failed runs and stale comparisons. Keep a single reporting workflow. |
@@ -44,6 +44,7 @@ For completed work, record the issue or PR, exact revision, test result and rema
 | --- | --- | --- |
 | Açık kaynak takibi | Minutes 07, 22, 37 and 52 each hour | Changes in PRs, reviews, comments, checks and project counters |
 | Günlük katkı raporu | 10:00 TRT (07:00 UTC) | A daily snapshot of the same public information |
+| Recovery check | 10:03 TRT (07:03 UTC) | Refresh the snapshot and recover a missing daily summary |
 
 GitHub may delay or skip scheduled jobs. [GitHub's scheduling rules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) also disable scheduled runs after 60 days of inactivity in a public repository. Changes to the workflow or monitor on main also run the report.
 
