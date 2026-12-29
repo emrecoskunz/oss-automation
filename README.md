@@ -32,7 +32,7 @@ Choose one reproducible user problem at a time. Start with new reports or a spec
 
 ### Handoff
 
-When a candidate is blocked, assigned or already fixed, move to the next one. For a confirmed bug, capture a failing example, apply a focused fix and rerun that example. Record the revision, evidence and next step with the change. Check for an existing solution and follow the target project's contribution policy. When three or more external pull requests are open, prioritize finishing them before opening another. Use public fixtures and synthetic data only.
+When a candidate is blocked, assigned or already fixed, move to the next one. For a confirmed bug, capture a failing example, apply a focused fix and rerun that example. Record the revision, evidence and next step with the change. Check for an existing solution and follow the target project's contribution policy. The number of open external pull requests does not limit new contributions. Address actionable reviews first, then move on to an independent user problem while other work awaits maintainers. Check upstream ownership, contribution guidance and AI policies before preparing a focused change. Submit only when authorized and supported by regression evidence. Use public fixtures and synthetic data only.
 
 For completed work, record the issue or PR, exact revision, test result and remaining blocker in the relevant project. Link the evidence here when a queue item changes. Keep unfinished work distinct from a verified fix. Unchanged polling runs need no commits or comments.
 
@@ -49,7 +49,7 @@ GitHub may delay or skip scheduled jobs. [GitHub's scheduling rules](https://doc
 
 ### Recover a delayed report
 
-Check [run history](https://github.com/emrecoskunz/oss-automation/actions/workflows/monitor.yml) for the latest success and any pending jobs. The hourly cloud task checks for a gap of more than 45 minutes or a missing daily report after 10:15 TRT. If permitted, it can request one run on `main` when the queue is empty and no manual run was requested in the past hour. A delayed scheduled event may still arrive later.
+Check [run history](https://github.com/emrecoskunz/oss-automation/actions/workflows/monitor.yml) for the latest success and any pending jobs. The first successful refresh after 10:00 TRT also supplies the daily summary if today's marker is absent from the cache. Look inside the run summary even if the run title is "Açık kaynak takibi". The hourly cloud task checks for a gap of more than 45 minutes or a missing daily report after 10:15 TRT. If permitted, it can request one run on `main` when the queue is empty and no manual run was requested in the past hour. A delayed scheduled event may still arrive later.
 
 For manual recovery, select **Run workflow** on `main`. Leave the daily option off for a regular refresh. Select it only to recover a missing daily report. Check the trigger in the summary and the UTC start time in the job log. A successful manual dispatch verifies the report job only. Check for a **Scheduled** event to confirm that automatic delivery resumed.
 
@@ -64,4 +64,4 @@ For manual recovery, select **Run workflow** on `main`. Leave the daily option o
 
 [The workflow](.github/workflows/monitor.yml) runs [monitor.py](monitor.py) with Python's standard library on a GitHub-hosted Linux runner. Each report makes one GraphQL request using the built-in read-only workflow token. No personal token is required. The monitor reads public metadata and never checks out contributor branches or posts comments.
 
-The Actions cache stores the latest changed snapshot. Cache eviction resets the comparison baseline. A failed query leaves the previous snapshot intact. A concurrency group prevents overlapping runs, and each job has a 14-minute timeout.
+The Actions cache stores the latest changed snapshot and the local date of the daily report. Cache eviction resets the comparison baseline. A failed query leaves the previous snapshot intact. A concurrency group prevents overlapping runs, and each job has a 14-minute timeout.
