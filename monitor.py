@@ -94,10 +94,19 @@ def feedback(connection):
 OWNERS = {name.lower() for name in AUTHORS}
 
 
+def daily_status(now, last_day, requested):
+    """Recover the first missed local report on any successful run after 10."""
+    today = now.date().isoformat()
+    due = now.hour >= 10 and last_day != today
+    return requested or due, today if due else last_day
+
+
 def report(data):
     old = json.loads(STATE.read_text()) if STATE.is_file() else {}
+    previous_day = old.pop("_daily_trt", None)
+    daily, saved_day = daily_status(NOW, previous_day, DAILY)
     current = {}
-    lines = ["# " + ("Günlük katkı raporu" if DAILY else "Açık kaynak takibi"),
+    lines = ["# " + ("Günlük katkı raporu" if daily else "Açık kaynak takibi"),
              NOW.strftime("%d.%m.%Y %H:%M TRT"), ""]
     tables = []
     truncated = False
@@ -163,9 +172,14 @@ def report(data):
     if removed:
         highlight += f" Önceki listeden çıkan kayıt sayısı {removed}."
     lines[3:3] = [highlight, ""]
+    if daily and not DAILY:
+        lines[3:3] = ["Günlük rapor, 10.00 TRT sonrasındaki ilk başarılı çalışmada tamamlandı.", ""]
     SUMMARY.write_text("\n".join(lines) + "\n")
     print(f"Public external PRs open: {count}. Current entries: {len(current)}.")
-    if old != current:
+    print(f"Daily report: {daily}. Last daily date (TRT): {saved_day}.")
+    if old != current or previous_day != saved_day:
+        if saved_day is not None:
+            current["_daily_trt"] = saved_day
         STATE.parent.mkdir(exist_ok=True)
         STATE.write_text(json.dumps(current, sort_keys=True))
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
