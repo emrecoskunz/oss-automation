@@ -10,12 +10,10 @@ on:
         type: boolean
         default: false
   schedule:
-    # Keep independent quarter-hour slots, away from the top of the hour.
-    - cron: '7 * * * *'
-    - cron: '22 * * * *'
-    - cron: '37 * * * *'
-    - cron: '52 * * * *'
+    # Keep the primary 10:00 TRT report and an off-peak recovery slot.
+    - cron: '7,22,37,52 * * * *'
     - cron: '0 7 * * *'
+    - cron: '3 7 * * *'
   push:
     branches: [main]
     paths: ['monitor.py', '.github/workflows/monitor.yml']
@@ -44,6 +42,22 @@ jobs:
           path: .report/state.json
           key: public-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: public-v1-
+      - name: Verify daily rollover and recovery offline
+        run: |
+          python3 -I - <<'PY'
+          from datetime import datetime
+          import runpy
+          status = runpy.run_path("monitor.py")["daily_status"]
+          day = "2026-12-29"
+          yesterday = "2026-12-28"
+          before = datetime.fromisoformat(day + "T09:59:00+03:00")
+          due = before.replace(hour=10, minute=0)
+          assert status(before, yesterday, False) == (False, yesterday)
+          assert status(due, yesterday, True) == (True, day)
+          assert status(due.replace(hour=12), None, False) == (True, day)
+          assert status(due, day, False) == (False, day)
+          assert status(due, day, True) == (True, day)
+          PY
       - name: Read public metadata and write summary
         id: monitor
         env:
@@ -51,7 +65,7 @@ jobs:
           DAILY: ${{ github.event.schedule == '0 7 * * *' || inputs.daily == true }}
           SLOT: ${{ github.event.schedule || github.event_name }}
         run: |
-          echo "Trigger: $SLOT | UTC start: $(date -u +%FT%TZ) | Daily: $DAILY"
+          echo "Trigger: $SLOT | UTC start: $(date -u +%FT%TZ) | Daily requested: $DAILY"
           python3 -I monitor.py
           printf '\n---\nTetikleyici `%s` · [Çalışma kaydı](%s/%s/actions/runs/%s)\n' \
             "$SLOT" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
