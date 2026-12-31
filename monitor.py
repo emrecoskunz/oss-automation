@@ -12,8 +12,8 @@ PROJECTS = ("Microsoft365-PowerShell-Reports", "aegvanta-scopeguard",
 UPSTREAM = ("MISP/PyMISP", "PaloAltoNetworks/pan-os-python",
             "nornir-automation/nornir-utils", "napalm-automation/napalm",
             "SigmaHQ/sigma", "mitre-attack/mitreattack-python")
-BUG_PROJECTS = ("python-jsonschema/jsonschema", "pallets/jinja",
-                "pandas-dev/pandas", "scrapy/scrapy", "psf/requests")
+BUG_PROJECTS = ("python-jsonschema/jsonschema", "python-pillow/Pillow",
+                "pydata/xarray", "scrapy/scrapy", "dateutil/dateutil")
 CANDIDATE_KEYS = ("help",) + tuple(f"bugs{i}" for i in range(len(BUG_PROJECTS)))
 NOW = datetime.now(timezone(timedelta(hours=3)))
 DAILY = os.getenv("DAILY") == "true"
@@ -57,7 +57,8 @@ def query():
         assignees(first: 1) { totalCount }
         closedByPullRequestsReferences(first: 1, includeClosedPrs: false) { totalCount }
     }"""
-    unassigned = "is:issue is:open no:assignee "
+    recent = (NOW - timedelta(days=180)).date().isoformat()
+    unassigned = f"is:issue is:open no:assignee updated:>={recent} "
     sections.append(search("help", unassigned + 'label:"help wanted" '
                            + upstream + " sort:updated-desc", candidate, 12))
     for i, name in enumerate(BUG_PROJECTS):
