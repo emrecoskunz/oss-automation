@@ -12,6 +12,9 @@ PROJECTS = ("Microsoft365-PowerShell-Reports", "aegvanta-scopeguard",
 UPSTREAM = ("MISP/PyMISP", "PaloAltoNetworks/pan-os-python",
             "nornir-automation/nornir-utils", "napalm-automation/napalm",
             "SigmaHQ/sigma", "mitre-attack/mitreattack-python")
+BUG_PROJECTS = ("python-jsonschema/jsonschema", "pallets/jinja",
+                "pandas-dev/pandas", "scrapy/scrapy", "psf/requests")
+CANDIDATE_KEYS = ("help",) + tuple(f"bugs{i}" for i in range(len(BUG_PROJECTS)))
 NOW = datetime.now(timezone(timedelta(hours=3)))
 DAILY = os.getenv("DAILY") == "true"
 STATE = Path(".report/state.json")
@@ -49,8 +52,17 @@ def query():
                     'latestRelease { tagName publishedAt } '
                     'a: pullRequest(number: 1526) { state } b: pullRequest(number: 1527) { state } }')
     upstream = " ".join("repo:" + name for name in UPSTREAM)
-    sections.append(search("help", 'is:issue is:open no:assignee label:"help wanted" '
-                           + upstream + " sort:updated-desc", issue, 6))
+    candidate = """... on Issue {
+        number updatedAt state locked repository { nameWithOwner isPrivate isArchived }
+        assignees(first: 1) { totalCount }
+        closedByPullRequestsReferences(first: 1, includeClosedPrs: false) { totalCount }
+    }"""
+    unassigned = "is:issue is:open no:assignee "
+    sections.append(search("help", unassigned + 'label:"help wanted" '
+                           + upstream + " sort:updated-desc", candidate, 12))
+    for i, name in enumerate(BUG_PROJECTS):
+        sections.append(search(f"bugs{i}", unassigned + f"repo:{name} label:bug "
+                               "sort:updated-desc", candidate, 8))
     own = " ".join("repo:emrecoskunz/" + name for name in PROJECTS)
     sections.append(search("reports", "is:issue is:open " + own + " sort:updated-desc", issue, 10))
     return "query {\n" + "\n".join(sections) + "\n}"
@@ -99,6 +111,31 @@ def daily_status(now, last_day, requested):
     today = now.date().isoformat()
     due = now.hour >= 10 and last_day != today
     return requested or due, today if due else last_day
+
+
+def shortlist(data, now):
+    """Pick one issue per project and rotate the starting project hourly."""
+    groups = {}
+    for key in CANDIDATE_KEYS:
+        for item in data[key]["nodes"]:
+            if not item or item["state"] != "OPEN" or item["locked"]:
+                continue
+            repo = item["repository"]
+            if repo["isPrivate"] or repo["isArchived"] or item["assignees"]["totalCount"]:
+                continue
+            if item["closedByPullRequestsReferences"]["totalCount"]:
+                continue
+            groups.setdefault(repo["nameWithOwner"].lower(), []).append(item)
+    projects = sorted(groups)
+    if not projects:
+        return []
+    hour = now.toordinal() * 24 + now.hour
+    start = hour % len(projects)
+    result = []
+    for slug in projects[start:] + projects[:start]:
+        options = sorted(groups[slug], key=lambda issue: issue["number"])
+        result.append(link(options[(hour // len(projects)) % len(options)], "issues"))
+    return result
 
 
 def report(data):
@@ -155,12 +192,25 @@ def report(data):
         lines.append(f"| [{name}](https://github.com/emrecoskunz/{name}) | {repo['stargazerCount']} "
                      f"| {repo['forkCount']} | {repo['issues']['totalCount']} | {repo['pullRequests']['totalCount']} |")
     lines += ["", "Bu sayılar bağımsız kullanımı kanıtlamaz."]
-    for key, title in (("reports", "Projelerdeki açık sorunlar"), ("help", "Atanmamış katkı adayları")):
-        result = data[key]
-        links = {link(item, "issues"): item["updatedAt"] for item in result["nodes"] if item}
-        current.update(links)
-        lines += ["", f"## {title} ({result['issueCount']})", ""]
-        lines.extend("- " + url for url in links)
+    result = data["reports"]
+    links = {link(item, "issues"): item["updatedAt"] for item in result["nodes"] if item}
+    current.update(links)
+    lines += ["", f"## Projelerdeki açık sorunlar ({result['issueCount']})", ""]
+    lines.extend("- " + url for url in links)
+
+    # Compare the full search results, independent of the hourly presentation order.
+    for key in CANDIDATE_KEYS:
+        for item in data[key]["nodes"]:
+            if item and not item["repository"]["isPrivate"]:
+                current[link(item, "issues")] = item["updatedAt"]
+    choices = shortlist(data, NOW)
+    lines += ["", "## Farklı projelerden inceleme adayları", "",
+              "Son çalışılan projeyi atla. Adayın tartışmasını, mevcut yamaları ve katkı kurallarını kontrol et.",
+              "Atanmış, kilitli veya açık bir çözüm PR’ına bağlanmış kayıtlar elendi.", ""]
+    lines.extend("- " + url for url in choices)
+    if not choices:
+        lines.append("Bu taramada uygun aday bulunamadı.")
+    print("Issue shortlist:", " ".join(url.split(']')[0][1:] for url in choices) or "empty")
     changes = [k for k, v in current.items() if old.get(k) != v]
     if not old:
         highlight = "İlk karşılaştırma kaydı oluşturuldu."
